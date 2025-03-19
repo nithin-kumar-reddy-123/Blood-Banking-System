@@ -1,29 +1,27 @@
 import React from "react";
+import { Link } from "react-router-dom"; // Import Link
 import "./Home.css";
 
 const Home = () => {
   return (
     <div className="container">
-     
       <header className="header">
         <h1>Blood Banking System</h1>
         <nav>
           <ul>
-            <li><a href="#">Home</a></li>
-            <li><a href="#">Donate</a></li>
-            <li><a href="#">Request</a></li>
-            <li><a href="#">Contact</a></li>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/donar">Donate</Link></li>
+            <li><Link to="#">Request</Link></li>
+            <li><Link to="#">Contact</Link></li>
           </ul>
         </nav>
       </header>
 
-  
       <main className="middle">
         <h2>Find Blood Donors & Save Lives</h2>
         <p>Connecting donors with those in need.</p>
       </main>
 
-     
       <footer className="footer">
         <p>Follow us:</p>
         <div className="icons">
