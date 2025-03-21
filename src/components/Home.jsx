@@ -10,8 +10,8 @@ const Home = () => {
         <nav>
           <ul>
             <li><Link to="/">Home</Link></li>
-            <li><Link to="/donar">Donate</Link></li>
-            <li><Link to="#">Request</Link></li>
+            <li><Link to="/donar">Donar</Link></li>
+            <li><Link to="request">Request</Link></li>
             <li><Link to="#">Contact</Link></li>
           </ul>
         </nav>

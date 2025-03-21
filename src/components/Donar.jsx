@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./Donar.css";
 
 const DonorComponent = () => {
+  const [donors, setDonors] = useState([]);
   const [donor, setDonor] = useState({
     name: "",
     bloodGroup: "",
@@ -9,6 +10,7 @@ const DonorComponent = () => {
     email: "",
     location: "",
   });
+  const [showModal, setShowModal] = useState(false);
 
   const handleChange = (e) => {
     setDonor({ ...donor, [e.target.name]: e.target.value });
@@ -16,39 +18,81 @@ const DonorComponent = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Donor Data:", donor);
-    alert("Donor Registration Successful!");
+    setDonors([...donors, donor]);
     setDonor({ name: "", bloodGroup: "", phone: "", email: "", location: "" });
+    setShowModal(false);
+    alert("Donor Registration Successful!");
   };
 
   return (
     <div className="donor-container">
-      <h2>Blood Donor Registration</h2>
-      <form onSubmit={handleSubmit}>
-        <label>Name:</label>
-        <input type="text" name="name" value={donor.name} onChange={handleChange} required />
+      <button className="register-btn" onClick={() => setShowModal(true)}>
+        Register
+      </button>
+      
+      <h2>Donor List</h2>
+      <table className="donor-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Blood Group</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          {donors.length > 0 ? (
+            donors.map((d, index) => (
+              <tr key={index}>
+                <td>{d.name}</td>
+                <td>{d.bloodGroup}</td>
+                <td>{d.phone}</td>
+                <td>{d.email}</td>
+                <td>{d.location}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="5">No donors registered yet.</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
 
-        <label>Blood Group:</label>
-        <select name="bloodGroup" value={donor.bloodGroup} onChange={handleChange} required>
-          <option value="">Select Blood Group</option>
-          {["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].map((group) => (
-            <option key={group} value={group}>
-              {group}
-            </option>
-          ))}
-        </select>
+      {showModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <span className="close-btn" onClick={() => setShowModal(false)}>
+              &times;
+            </span>
+            <h2>Blood Donor Registration</h2>
+            <form onSubmit={handleSubmit}>
+              <label>Name:</label>
+              <input type="text" name="name" value={donor.name} onChange={handleChange} required />
 
-        <label>Phone:</label>
-        <input type="text" name="phone" value={donor.phone} onChange={handleChange} required />
+              <label>Blood Group:</label>
+              <select name="bloodGroup" value={donor.bloodGroup} onChange={handleChange} required>
+                <option value="">Select Blood Group</option>
+                {["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].map((group) => (
+                  <option key={group} value={group}>{group}</option>
+                ))}
+              </select>
 
-        <label>Email:</label>
-        <input type="email" name="email" value={donor.email} onChange={handleChange} required />
+              <label>Phone:</label>
+              <input type="text" name="phone" value={donor.phone} onChange={handleChange} required />
 
-        <label>Location:</label>
-        <input type="text" name="location" value={donor.location} onChange={handleChange} required />
+              <label>Email:</label>
+              <input type="email" name="email" value={donor.email} onChange={handleChange} required />
 
-        <button type="submit">Register</button>
-      </form>
+              <label>Location:</label>
+              <input type="text" name="location" value={donor.location} onChange={handleChange} required />
+
+              <button type="submit">Register</button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
