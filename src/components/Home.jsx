@@ -12,7 +12,8 @@ const Home = () => {
             <li><Link to="/">Home</Link></li>
             <li><Link to="/donar">Donar</Link></li>
             <li><Link to="request">Request</Link></li>
-            <li><Link to="#">Contact</Link></li>
+            <li><Link to="/contact">Contact</Link></li>
+
           </ul>
         </nav>
       </header>
