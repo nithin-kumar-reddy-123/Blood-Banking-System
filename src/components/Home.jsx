@@ -11,14 +11,10 @@ const Home = () => {
           <ul>
             <li><Link to="/">Home</Link></li>
             <li><Link to="/donar">Donar</Link></li>
-<<<<<<< HEAD
             <li><Link to="/BloodRequest">Blood Request</Link></li>
             <li><Link to="/BloodAvailability">Blood Availability</Link></li>
-=======
-            <li><Link to="request">Request</Link></li>
+            <li><Link to="/request">Request</Link></li>
             <li><Link to="/contact">Contact</Link></li>
-
->>>>>>> d70d113ddf660499018bb238169c2a06aefcafa9
           </ul>
         </nav>
       </header>
