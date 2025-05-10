@@ -20,9 +20,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/donar" element={<Donar />} />
 <<<<<<< HEAD
-        <Route path="/BloodRequest" element={<BloodRequest />} />
-        <Route path="/BloodAvailability" element={<BloodAvailability />} /> 
-        <Route path="/BloodAvailability/:bloodType" element={<BloodAvailability />} /> {/* Dynamic Route */}
+        <><Route path="/BloodRequest" element={<BloodRequest />} /><Route path="/BloodAvailability" element={<BloodAvailability />} /><Route path="/BloodAvailability/:bloodType" element={<BloodAvailability />} /></> {/* Dynamic Route */}
 =======
         <Route path="/request" element={<Request />} />
         <Route path="/contact" element={<Contact />} />
