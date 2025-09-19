@@ -1,10 +1,16 @@
 import React from "react";
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
+
 import BloodAvailability from "./components/BloodAvailability";
 import BloodRequest from "./components/BloodRequest";
 import Contact from "./components/Contact";
 import Donar from "./components/Donar";
 import Home from "./components/Home";
+
+
+
+
+
 import Request from "./components/Request";
 
 function App() {
@@ -13,11 +19,12 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/donar" element={<Donar />} />
+        <Route path="/BloodRequest" element={<BloodRequest />} />
+        <Route path="/BloodAvailability" element={<BloodAvailability />} /> 
+        <Route path="/BloodAvailability/:bloodType" element={<BloodAvailability />} />
         <Route path="/request" element={<Request />} />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/BloodRequest" element={<BloodRequest />} />
-        <Route path="/BloodAvailability" element={<BloodAvailability />} />
-        <Route path="/BloodAvailability/:bloodType" element={<BloodAvailability />} />
+        
       </Routes>
     </Router>
   );

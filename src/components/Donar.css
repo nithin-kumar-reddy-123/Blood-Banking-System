@@ -141,5 +141,14 @@ button:hover {
 input:focus, select:focus {
   outline: none;
   border-color: #d32f2f;
-  box-shadow: 0 0 5px rgba(211, 47, 47, 0.5);
+  box-shadow: 0 0 5px rgba(211, 47, 47, 0.5);
+}
+.login-section {
+  background: white;
+  width: 350px;
+  margin: 30px auto;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  text-align: center;
 }
