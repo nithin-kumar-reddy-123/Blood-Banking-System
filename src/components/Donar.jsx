@@ -21,7 +21,7 @@ const DonorComponent = () => {
   useEffect(() => {
     const fetchDonors = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/donors");
+        const response = await fetch("http://localhost:8081/api/donors");
         if (response.ok) {
           const data = await response.json();
           setDonors(data);
@@ -48,7 +48,7 @@ const DonorComponent = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:8080/api/donors", {
+      const response = await fetch("http://localhost:8081/api/donors", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
