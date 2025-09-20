@@ -1,38 +1,37 @@
-import React from "react";
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
-
-import BloodAvailability from "./components/BloodAvailability";
-import BloodRequest from "./components/BloodRequest";
-import Contact from "./components/Contact";
-import Donar from "./components/Donar";
-<<<<<<< HEAD
+import React, { useState } from "react";
+import { BrowserRouter as Router, Route, Routes, Navigate } from "react-router-dom";
 import Home from "./components/Home";
-
-
-
-
-
-=======
-import BloodRequest from "./components/BloodRequest";
-// import BloodAvailability from "./components/BloodAvailability";
->>>>>>> 3505f5e2561ac2799031a8f49576f17dd474f840
+import Donar from "./components/Donar";
 import Request from "./components/Request";
+import Contact from "./components/Contact";
+import Login from "./components/Login";
+import Register from "./components/Register";
 
-function App() {
+const App = () => {
+  const [loggedIn, setLoggedIn] = useState(false);
+
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/donar" element={<Donar />} />
-        <Route path="/BloodRequest" element={<BloodRequest />} />
-        {/* <Route path="/BloodAvailability" element={<BloodAvailability />} />  */}
-        {/* <Route path="/BloodAvailability/:bloodType" element={<BloodAvailability />} /> */}
-        <Route path="/request" element={<Request />} />
+        <Route path="/" element={<Home loggedIn={loggedIn} />} />
         <Route path="/contact" element={<Contact />} />
-        
+
+        {/* Protected */}
+        <Route
+          path="/donar"
+          element={loggedIn ? <Donar /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/request"
+          element={loggedIn ? <Request /> : <Navigate to="/login" />}
+        />
+
+        {/* Auth */}
+        <Route path="/login" element={<Login setLoggedIn={setLoggedIn} />} />
+        <Route path="/register" element={<Register setLoggedIn={setLoggedIn} />} />
       </Routes>
     </Router>
   );
-}
+};
 
 export default App;
