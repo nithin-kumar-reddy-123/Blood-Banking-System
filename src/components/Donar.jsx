@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import "./Donar.css";
+import { AuthContext } from "./AuthContext";
 
-const DonorComponent = () => {
+const Donar = () => {
   const [donors, setDonors] = useState([]);
   const [donor, setDonor] = useState({
     name: "",
@@ -14,10 +15,11 @@ const DonorComponent = () => {
   });
 
   const [login, setLogin] = useState({ username: "", password: "" });
-  const [loggedIn, setLoggedIn] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
-  // Fetch donors from backend when component mounts
+  const { loggedIn, setLoggedIn } = useContext(AuthContext);
+
+  // Fetch donors from backend
   useEffect(() => {
     const fetchDonors = async () => {
       try {
@@ -25,8 +27,6 @@ const DonorComponent = () => {
         if (response.ok) {
           const data = await response.json();
           setDonors(data);
-        } else {
-          console.error("Failed to fetch donors");
         }
       } catch (error) {
         console.error("Error fetching donors:", error);
@@ -50,9 +50,7 @@ const DonorComponent = () => {
     try {
       const response = await fetch("http://localhost:8081/api/donors", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(donor),
       });
 
@@ -69,13 +67,13 @@ const DonorComponent = () => {
           password: "",
         });
         setShowModal(false);
+        setLoggedIn(true);
         alert("Donor Registration Successful!");
       } else {
-        alert("Error registering donor. Please try again.");
+        alert("Error registering donor.");
       }
     } catch (error) {
       console.error("Error during registration:", error);
-      alert("Error registering donor. Please try again.");
     }
   };
 
@@ -83,82 +81,85 @@ const DonorComponent = () => {
     e.preventDefault();
 
     const foundDonor = donors.find(
-      (d) =>
-        d.username === login.username &&
-        d.password === login.password
+      (d) => d.username === login.username && d.password === login.password
     );
 
     if (foundDonor) {
       setLoggedIn(true);
       alert("Login Successful!");
     } else {
-      alert("Invalid username or password. Please try again.");
+      alert("Invalid credentials.");
     }
   };
 
   return (
     <div className="donor-container">
-      <button className="register-btn" onClick={() => setShowModal(true)}>
-        Register
-      </button>
+      {!loggedIn ? (
+        <>
+          {/* Register Button */}
+          <button className="register-btn" onClick={() => setShowModal(true)}>
+            Register
+          </button>
 
-      {/* Donor Table */}
-      <h2>Donor List</h2>
-      <table className="donor-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Blood Group</th>
-            <th>Phone</th>
-            <th>Email</th>
-            <th>Location</th>
-          </tr>
-        </thead>
-        <tbody>
-          {donors.length > 0 ? (
-            donors.map((d, index) => (
-              <tr key={index}>
-                <td>{d.name}</td>
-                <td>{d.bloodGroup}</td>
-                <td>{d.phone}</td>
-                <td>{d.email}</td>
-                <td>{d.location}</td>
+          {/* Login Form */}
+          <div className="login-section">
+            <h2>Login</h2>
+            <form onSubmit={handleLoginSubmit}>
+              <label>Username:</label>
+              <input
+                type="text"
+                name="username"
+                value={login.username}
+                onChange={handleLoginChange}
+                required
+              />
+
+              <label>Password:</label>
+              <input
+                type="password"
+                name="password"
+                value={login.password}
+                onChange={handleLoginChange}
+                required
+              />
+
+              <button type="submit">Login</button>
+            </form>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Donor List */}
+          <h2>Donor List</h2>
+          <table className="donor-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Location</th>
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="5">No donors registered yet.</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-
-      {/* Login Form */}
-      {!loggedIn && (
-        <div className="login-section">
-          <h2>Login</h2>
-          <form onSubmit={handleLoginSubmit}>
-            <label>Username:</label>
-            <input
-              type="text"
-              name="username"
-              value={login.username}
-              onChange={handleLoginChange}
-              required
-            />
-
-            <label>Password:</label>
-            <input
-              type="password"
-              name="password"
-              value={login.password}
-              onChange={handleLoginChange}
-              required
-            />
-
-            <button type="submit">Login</button>
-          </form>
-        </div>
+            </thead>
+            <tbody>
+              {donors.length > 0 ? (
+                donors.map((d, index) => (
+                  <tr key={index}>
+                    <td>{d.name}</td>
+                    <td>{d.bloodGroup}</td>
+                    <td>{d.phone}</td>
+                    <td>{d.email}</td>
+                    <td>{d.location}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5">No donors registered yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </>
       )}
 
       {/* Registration Modal */}
@@ -250,4 +251,4 @@ const DonorComponent = () => {
   );
 };
 
-export default DonorComponent;
+export default Donar;
