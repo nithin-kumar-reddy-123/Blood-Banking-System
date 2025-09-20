@@ -1,7 +1,8 @@
-import { useContext } from "react";
+import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "./AuthContext";
+import UserMenu from "./UserMenu"; // import UserMenu
 import "./Home.css";
-import { AuthContext } from "../components/AuthContext";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -18,7 +19,9 @@ const Home = () => {
       <nav className="navbar">
         <div className="nav-logo">Blood Banking System</div>
         <div className="nav-buttons">
-          {!loggedIn && (
+          {loggedIn ? (
+            <UserMenu />
+          ) : (
             <>
               <button onClick={() => navigate("/login")} className="nav-btn login-btn">Login</button>
               <button onClick={() => navigate("/register")} className="nav-btn register-btn">Register</button>

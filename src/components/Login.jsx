@@ -1,10 +1,10 @@
 import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
-import { AuthContext } from "../components/AuthContext";
+import { AuthContext } from "./AuthContext"; // update path to your structure
 
 const Login = () => {
-  const { setLoggedIn } = useContext(AuthContext);
+  const { setLoggedIn, setUser } = useContext(AuthContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
@@ -13,6 +13,8 @@ const Login = () => {
     e.preventDefault();
     if(email && password){
       setLoggedIn(true);
+      // Here, replace with real username; for demo, user part before @
+      setUser({ name: email.split("@")[0] });
       alert("Login Successful!");
       navigate("/donar");
     } else alert("Please fill in all fields");

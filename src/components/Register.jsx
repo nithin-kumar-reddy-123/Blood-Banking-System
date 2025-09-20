@@ -1,10 +1,10 @@
 import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
-import { AuthContext } from "../components/AuthContext";
+import { AuthContext } from "./AuthContext"; // update the path
 
 const Register = () => {
-  const { setLoggedIn } = useContext(AuthContext);
+  const { setLoggedIn, setUser } = useContext(AuthContext);
   const [name, setName] = useState("");
   const [bloodType, setBloodType] = useState("");
   const [email, setEmail] = useState("");
@@ -15,6 +15,7 @@ const Register = () => {
     e.preventDefault();
     if(name && bloodType && email && password){
       setLoggedIn(true);
+      setUser({ name }); // set real name
       alert("Registration Successful!");
       navigate("/donar");
     } else alert("Please fill in all fields");
