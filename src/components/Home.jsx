@@ -1,63 +1,58 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Home.css";
-
-const images = [
-  "donation1.jpeg.jpg",
-  "donation2.jpg",
-  "donation3.jpg",
-  "donation3.jpg",
-];
-
-const messages = [
-  "Donate Blood. Save Lives.",
-  "Be a Hero. Give Blood.",
-  "Your blood can give someone another chance.",
-  "One pint can save three lives.",
-];
+import { AuthContext } from "../components/AuthContext";
 
 const Home = () => {
-  const [index, setIndex] = useState(0);
+  const navigate = useNavigate();
+  const { loggedIn } = useContext(AuthContext);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prevIndex) => (prevIndex + 1) % images.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
+  const handleClick = (path) => {
+    if (loggedIn) navigate(path);
+    else navigate("/login");
+  };
 
   return (
     <div className="home-container">
+      {/* NAVBAR */}
+      <nav className="navbar">
+        <div className="nav-logo">Blood Banking System</div>
+        <div className="nav-buttons">
+          {!loggedIn && (
+            <>
+              <button onClick={() => navigate("/login")} className="nav-btn login-btn">Login</button>
+              <button onClick={() => navigate("/register")} className="nav-btn register-btn">Register</button>
+            </>
+          )}
+        </div>
+      </nav>
+
       <header className="header">
         <h1>Blood Banking System</h1>
-        <nav>
-          <ul>
-            <li><Link to="/">Home</Link></li>
-            <li><Link to="/donar">Donar</Link></li>
-            <li><Link to="/BloodRequest">Blood Request</Link></li>
-            <li><Link to="/request">Request</Link></li>
-            <li><Link to="/contact">Contact</Link></li>
-          </ul>
-        </nav>
+        <p className="subtitle">
+          Our platform makes blood donation and requests simple, safe, and efficient
+        </p>
       </header>
 
-      <main className="slideshow-section">
-        <div className="slideshow">
-          <img src={images[index]} alt="slide" className="slide-image" />
-          <div className="overlay">
-            <h2>{messages[index]}</h2>
-          </div>
+      <section className="cards-section">
+        <div className="card" onClick={() => handleClick("/donar")}>
+          <img src="/donation1.jpeg.jpg" alt="Register as Donor" className="card-icon" />
+          <h2>Register as Donor</h2>
+          <p>Create your profile and join our community of life-savers.</p>
         </div>
-      </main>
 
-      <footer className="footer">
-        <p>Follow us:</p>
-        <div className="icons">
-          <i className="fab fa-facebook"></i>
-          <i className="fab fa-twitter"></i>
-          <i className="fab fa-instagram"></i>
+        <div className="card" onClick={() => handleClick("/request")}>
+          <img src="/donation2.jpg" alt="Request Blood" className="card-icon" />
+          <h2>Request Blood</h2>
+          <p>Submit requests specifying blood type, quantity, and urgency.</p>
         </div>
-      </footer>
+
+        <div className="card">
+          <img src="/donation3.jpg" alt="Safe & Secure" className="card-icon" />
+          <h2>Safe & Secure</h2>
+          <p>All your data is encrypted and protected.</p>
+        </div>
+      </section>
     </div>
   );
 };

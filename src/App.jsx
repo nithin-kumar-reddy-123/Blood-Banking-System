@@ -1,28 +1,30 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
-
+import React, { useContext } from "react";
+import { Route, Routes, Navigate } from "react-router-dom";
 import Home from "./components/Home";
-import Contact from "./components/Contact";
 import Donar from "./components/Donar";
-import BloodRequest from "./components/BloodRequest";
-// import BloodAvailability from "./components/BloodAvailability";
 import Request from "./components/Request";
+import Contact from "./components/Contact";
+import Login from "./components/Login";
+import Register from "./components/Register";
+import { AuthContext } from "./components/AuthContext";
 
-function App() {
+const App = () => {
+  const { loggedIn } = useContext(AuthContext);
+
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/donar" element={<Donar />} />
-        <Route path="/BloodRequest" element={<BloodRequest />} />
-        {/* <Route path="/BloodAvailability" element={<BloodAvailability />} />  */}
-        {/* <Route path="/BloodAvailability/:bloodType" element={<BloodAvailability />} /> */}
-        <Route path="/request" element={<Request />} />
-        <Route path="/contact" element={<Contact />} />
-      </Routes>
-    </Router>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/contact" element={<Contact />} />
+
+      {/* Protected Routes */}
+      <Route path="/donar" element={loggedIn ? <Donar /> : <Navigate to="/login" />} />
+      <Route path="/request" element={loggedIn ? <Request /> : <Navigate to="/login" />} />
+
+      {/* Auth Routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+    </Routes>
   );
-}
+};
 
 export default App;
