@@ -1,7 +1,7 @@
 import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
-import { AuthContext } from "./AuthContext"; // update path to your structure
+import { AuthContext } from "./AuthContext"; // update path as per your folder
 
 const Login = () => {
   const { setLoggedIn, setUser } = useContext(AuthContext);
@@ -11,21 +11,39 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if(email && password){
+
+    if (email && password) {
+      // TODO: Replace with real API call
       setLoggedIn(true);
-      // Here, replace with real username; for demo, user part before @
-      setUser({ name: email.split("@")[0] });
+      setUser({ name: email.split("@")[0], email });
+
       alert("Login Successful!");
-      navigate("/donar");
-    } else alert("Please fill in all fields");
+
+      // ✅ Always redirect back to Home page after login
+      navigate("/");
+    } else {
+      alert("Please fill in all fields");
+    }
   };
 
   return (
     <div className="auth-container">
       <form className="auth-form" onSubmit={handleSubmit}>
         <h2>Login</h2>
-        <input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} />
-        <input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} />
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
         <button type="submit">Login</button>
       </form>
     </div>

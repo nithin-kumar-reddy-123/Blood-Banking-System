@@ -1,103 +1,166 @@
 import React, { useState, useEffect, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { AuthContext } from "./AuthContext";
 import "./Donar.css";
-import { AuthContext } from "../components/AuthContext";
 
 const Donar = () => {
-  const { loggedIn, setLoggedIn } = useContext(AuthContext);
-  const [donors, setDonors] = useState([]);
-  const [login, setLogin] = useState({ username: "", password: "" });
-  const [registerData, setRegisterData] = useState({
-    name: "", bloodGroup: "", phone: "", email: "", username: "", password: ""
+  const { loggedIn } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const [step, setStep] = useState("register"); // register → login → list
+  const [formData, setFormData] = useState({
+    name: "",
+    location: "",
+    phone: "",
+    bloodGroup: "",
+    username: "",
+    password: "",
+    email: "",
   });
-  const [showRegister, setShowRegister] = useState(false);
 
-  // Fetch donors
+  const [loginData, setLoginData] = useState({
+    username: "",
+    password: "",
+  });
+
+  const [donors, setDonors] = useState([]);
+
+  // ✅ Redirect website user if not logged in
   useEffect(() => {
-    if (!loggedIn) return;
-    fetch("http://localhost:8081/api/donors")
-      .then(res => res.json())
-      .then(data => setDonors(data))
-      .catch(err => console.error(err));
-  }, [loggedIn]);
+    if (!loggedIn) navigate("/login");
+  }, [loggedIn, navigate]);
 
-  const handleLoginChange = (e) => setLogin({...login, [e.target.name]: e.target.value});
-  const handleRegisterChange = (e) => setRegisterData({...registerData, [e.target.name]: e.target.value});
+  // ------------------ Handlers ------------------
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleLoginChange = (e) => setLoginData({ ...loginData, [e.target.name]: e.target.value });
 
-  const handleLoginSubmit = (e) => {
+  // Register donor
+  const handleRegister = async (e) => {
     e.preventDefault();
-    const found = donors.find(d => d.username === login.username && d.password === login.password);
-    if(found) { setLoggedIn(true); alert("Login successful!"); }
-    else alert("Invalid credentials");
+    try {
+      const res = await fetch("http://localhost:8081/api/donors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (res.ok) {
+        alert("Donor Registered! Please login as donor.");
+        setStep("login");
+      } else {
+        alert("Registration failed.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error during registration.");
+    }
   };
 
-  const handleRegisterSubmit = (e) => {
+  // Donor login
+  const handleLogin = async (e) => {
     e.preventDefault();
-    fetch("http://localhost:8081/api/donors", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify(registerData)
-    })
-    .then(res => res.json())
-    .then(newDonor => {
-      setDonors([...donors, newDonor]);
-      setLoggedIn(true);
-      alert("Registration successful!");
-    })
-    .catch(err => console.error(err));
+    try {
+      const res = await fetch("http://localhost:8081/api/donors/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(loginData),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data) {
+          alert("Donor Login Successful!");
+          setStep("list");
+          fetchDonors();
+        } else {
+          alert("Invalid donor credentials");
+        }
+      } else {
+        alert("Login failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error during login");
+    }
   };
 
-  if (!loggedIn) {
+  // Fetch all donors
+  const fetchDonors = async () => {
+    try {
+      const res = await fetch("http://localhost:8081/api/donors");
+      const data = await res.json();
+      setDonors(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // ------------------ Render ------------------
+  if (step === "register") {
     return (
       <div className="auth-container">
-        {!showRegister ? (
-          <form className="auth-form" onSubmit={handleLoginSubmit}>
-            <h2>Login</h2>
-            <input type="text" placeholder="Username" name="username" value={login.username} onChange={handleLoginChange} required />
-            <input type="password" placeholder="Password" name="password" value={login.password} onChange={handleLoginChange} required />
-            <button type="submit">Login</button>
-            <p>Don't have an account? <span style={{color:"#e63946", cursor:"pointer"}} onClick={() => setShowRegister(true)}>Register</span></p>
-          </form>
-        ) : (
-          <form className="auth-form" onSubmit={handleRegisterSubmit}>
-            <h2>Register</h2>
-            {["name","bloodGroup","phone","email","username","password"].map(field => (
-              <input
-                key={field}
-                type={field==="password"?"password":"text"}
-                placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
-                name={field}
-                value={registerData[field]}
-                onChange={handleRegisterChange}
-                required
-              />
-            ))}
-            <button type="submit">Register</button>
-            <p>Already have an account? <span style={{color:"#e63946", cursor:"pointer"}} onClick={() => setShowRegister(false)}>Login</span></p>
-          </form>
-        )}
+        <form className="auth-form" onSubmit={handleRegister}>
+          <h2>Donor Registration</h2>
+          <input type="text" name="name" placeholder="Full Name" onChange={handleChange} required />
+          <input type="text" name="location" placeholder="Location" onChange={handleChange} required />
+          <input type="tel" name="phone" placeholder="Phone Number" onChange={handleChange} required />
+          <input type="email" name="email" placeholder="Email" onChange={handleChange} required />
+          <select name="bloodGroup" onChange={handleChange} required>
+            <option value="">Select Blood Group</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+          </select>
+          <input type="text" name="username" placeholder="Donor Username" onChange={handleChange} required />
+          <input type="password" name="password" placeholder="Password" onChange={handleChange} required />
+          <button type="submit">Register as Donor</button>
+        </form>
       </div>
     );
   }
 
-  return (
-    <div className="donor-list">
-      <h2>Donor List</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th><th>Blood Group</th><th>Phone</th><th>Email</th><th>Username</th>
-          </tr>
-        </thead>
-        <tbody>
-          {donors.length>0 ? donors.map((d,i) => (
-            <tr key={i}>
-              <td>{d.name}</td><td>{d.bloodGroup}</td><td>{d.phone}</td><td>{d.email}</td><td>{d.username}</td>
+  if (step === "login") {
+    return (
+      <div className="auth-container">
+        <form className="auth-form" onSubmit={handleLogin}>
+          <h2>Donor Login</h2>
+          <input type="text" name="username" placeholder="Username" onChange={handleLoginChange} required />
+          <input type="password" name="password" placeholder="Password" onChange={handleLoginChange} required />
+          <button type="submit">Login</button>
+        </form>
+      </div>
+    );
+  }
+
+  if (step === "list") {
+    return (
+      <div className="donor-list">
+        <h2>Donor List</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>Blood Group</th><th>Location</th><th>Phone</th><th>Email</th><th>Username</th>
             </tr>
-          )) : <tr><td colSpan="5">No donors registered yet.</td></tr>}
-        </tbody>
-      </table>
-    </div>
-  );
+          </thead>
+          <tbody>
+            {donors.map((d, i) => (
+              <tr key={i}>
+                <td>{d.name}</td>
+                <td>{d.bloodGroup}</td>
+                <td>{d.location}</td>
+                <td>{d.phone}</td>
+                <td>{d.email}</td>
+                <td>{d.username}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  return null;
 };
 
 export default Donar;
